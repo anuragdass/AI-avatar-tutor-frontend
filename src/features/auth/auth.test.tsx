@@ -168,3 +168,22 @@ it("deletes the account only with the password", async () => {
   await user.type(password, "correct horse{Enter}")
   await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
 })
+
+it("sends a link to choose a new password", async () => {
+  startBackend({ signedIn: false })
+  const sent: unknown[] = []
+  server.use(
+    http.post(url("/auth/forgot-password"), async ({ request }) => {
+      sent.push(await request.json())
+      return HttpResponse.json({ message: "ok" }, { status: 202 })
+    })
+  )
+  const { user } = openApp("/login")
+  await user.click(await screen.findByRole("link", { name: /forgot/i }))
+  await screen.findByRole("heading", { name: /forgot/i })
+  await user.type(screen.getByLabelText("Email"), "ada@example.com{Enter}")
+  expect(
+    await screen.findByRole("heading", { name: /check your email/i })
+  ).toBeVisible()
+  expect(sent).toEqual([{ email: "ada@example.com" }])
+})

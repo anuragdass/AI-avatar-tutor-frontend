@@ -22,7 +22,7 @@ export function SpaceNavigation() {
   const { setOpenMobile } = useSidebar()
 
   return (
-    <SidebarGroup>
+    <SidebarGroup role="navigation" aria-label="Spaces">
       <SidebarGroupLabel>Spaces</SidebarGroupLabel>
       <CreateSpace>
         {(open) => (
@@ -36,33 +36,31 @@ export function SpaceNavigation() {
         )}
       </CreateSpace>
       <SidebarGroupContent>
-        <nav aria-label="Spaces">
-          <SidebarMenu>
-            {error && !spaces && (
-              <li className="px-2 text-sm text-muted-foreground">
-                {getErrorMessage(error)}
-              </li>
-            )}
-            {!error && !spaces && <SidebarMenuSkeleton showIcon />}
-            {spaces?.map((space) => (
-              <SidebarMenuItem key={space.id}>
-                <SidebarMenuButton asChild isActive={space.id === activeId}>
-                  <NavLink
-                    to={`/spaces/${space.id}`}
-                    end
-                    onClick={() => setOpenMobile(false)}
-                  >
-                    <FolderIcon />
-                    <span className="truncate">{space.name}</span>
-                  </NavLink>
-                </SidebarMenuButton>
-                {space.id === activeId && (
-                  <SessionNavigation spaceId={space.id} />
-                )}
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </nav>
+        <SidebarMenu>
+          {error && !spaces && (
+            <li className="px-2 text-sm text-muted-foreground">
+              {getErrorMessage(error)}
+            </li>
+          )}
+          {!error && !spaces && <SidebarMenuSkeleton showIcon />}
+          {spaces?.map((space) => (
+            <SidebarMenuItem key={space.id}>
+              <SidebarMenuButton asChild isActive={space.id === activeId}>
+                <NavLink
+                  to={`/spaces/${space.id}`}
+                  end
+                  onClick={() => setOpenMobile(false)}
+                >
+                  <FolderIcon />
+                  <span className="truncate">{space.name}</span>
+                </NavLink>
+              </SidebarMenuButton>
+              {space.id === activeId && (
+                <SessionNavigation spaceId={space.id} />
+              )}
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
   )

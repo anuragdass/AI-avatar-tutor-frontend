@@ -255,3 +255,21 @@ it("deletes a session and returns to its space", async () => {
   )
   expect(data.sessions).toHaveLength(0)
 })
+
+it("renames a session", async () => {
+  startBackend({ ...scene, messages: past })
+  const { user } = openApp(PATH)
+  await user.click(
+    await screen.findByRole("button", { name: "Options for Cells" })
+  )
+  await user.click(await screen.findByRole("menuitem", { name: "Rename" }))
+  const name = await screen.findByLabelText("Name")
+  await user.clear(name)
+  await user.type(name, "Exam practice{Enter}")
+  expect(
+    await screen.findByRole("heading", { name: "Exam practice" })
+  ).toBeVisible()
+  expect(
+    await screen.findByRole("link", { name: "Exam practice" })
+  ).toBeVisible()
+})

@@ -2,8 +2,6 @@ import { Link, Outlet } from "react-router"
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
@@ -15,20 +13,20 @@ export function AppLayout() {
   return (
     <SidebarProvider>
       <Sidebar>
-        <SidebarHeader className="px-4 pt-4">
+        <header className="px-4 pt-4 pb-2">
           <Link
             to="/"
             className="font-heading text-lg font-semibold tracking-tight"
           >
             Tutor
           </Link>
-        </SidebarHeader>
+        </header>
         <SidebarContent>
           <SpaceNavigation />
         </SidebarContent>
-        <SidebarFooter>
+        <footer className="p-2">
           <UserMenu />
-        </SidebarFooter>
+        </footer>
       </Sidebar>
       <SidebarInset className="h-svh min-w-0 overflow-hidden">
         <SidebarTrigger className="absolute top-3 left-3 z-10 size-9 md:hidden" />

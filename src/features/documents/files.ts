@@ -14,16 +14,16 @@ export function getFileProblem(file: File): string | null {
   return null
 }
 
-export function formatSize(bytes: number): string {
-  const units = ["byte", "kilobyte", "megabyte", "gigabyte"] as const
+export function formatSize(bytes: number, locale?: string): string {
+  const units = ["kilobyte", "megabyte", "gigabyte"] as const
+  const kilobytes = Math.max(bytes / 1000, 1)
   const power = Math.min(
-    Math.floor(Math.log10(Math.max(bytes, 1)) / 3),
+    Math.floor(Math.log10(kilobytes) / 3),
     units.length - 1
   )
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(locale, {
     style: "unit",
     unit: units[power],
-    unitDisplay: "short",
-    maximumFractionDigits: power > 1 ? 1 : 0,
-  }).format(bytes / 1000 ** power)
+    maximumFractionDigits: power === 0 ? 0 : 1,
+  }).format(kilobytes / 1000 ** power)
 }

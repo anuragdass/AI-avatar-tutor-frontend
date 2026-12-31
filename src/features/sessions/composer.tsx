@@ -34,10 +34,10 @@ export function Composer({ sessionId }: { sessionId: string }) {
   }
 
   return (
-    <div className="border-t bg-background px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6">
+    <div className="border-t bg-background pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <form
         onSubmit={(event) => void submit(event)}
-        className="mx-auto flex max-w-2xl items-end gap-2"
+        className="mx-auto flex max-w-2xl items-end gap-2 px-4 md:px-6"
       >
         <Textarea
           aria-label="Your message"
