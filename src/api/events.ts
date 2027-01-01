@@ -6,6 +6,7 @@ export type Source = SourceRead & { excerpt?: string }
 export type ChatEvent =
   | { type: "started"; message_id: string }
   | { type: "sources"; sources: Source[] }
+  | { type: "language"; language: string }
   | { type: "token"; text: string }
   | { type: "done" }
   | { type: "error"; code: string; message: string }

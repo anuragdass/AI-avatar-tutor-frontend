@@ -1,5 +1,5 @@
-// Written by hand in src/api: one is a stream, the other sends a file.
-const byHand = ["sendMessage", "uploadDocument", "health"]
+// Written by hand in src/api: one is a stream, the others send a file.
+const byHand = ["sendMessage", "uploadDocument", "transcribe", "health"]
 
 /** @type {import("@rtk-query/codegen-openapi").ConfigFile} */
 const config = {

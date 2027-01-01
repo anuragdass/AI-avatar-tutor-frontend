@@ -7,7 +7,9 @@
   "paths": {
     "/health": {
       "get": {
-        "tags": ["health"],
+        "tags": [
+          "health"
+        ],
         "summary": "Health",
         "operationId": "health",
         "responses": {
@@ -30,7 +32,9 @@
     },
     "/api/v1/auth/register": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Register",
         "description": "Create an account. The reply is the same when the address is already registered.",
         "operationId": "register",
@@ -70,7 +74,9 @@
     },
     "/api/v1/auth/verify-email": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Verify Email",
         "operationId": "verify_email",
         "requestBody": {
@@ -102,7 +108,9 @@
     },
     "/api/v1/auth/resend-verification": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Resend Verification",
         "operationId": "resend_verification",
         "requestBody": {
@@ -141,7 +149,9 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Log In",
         "description": "Sign in and set the session cookie.",
         "operationId": "log_in",
@@ -181,7 +191,9 @@
     },
     "/api/v1/auth/logout": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Log Out",
         "operationId": "log_out",
         "responses": {
@@ -193,7 +205,9 @@
     },
     "/api/v1/auth/forgot-password": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Forgot Password",
         "operationId": "forgot_password",
         "requestBody": {
@@ -232,7 +246,9 @@
     },
     "/api/v1/auth/reset-password": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Reset Password",
         "description": "Set a new password and sign out every device.",
         "operationId": "reset_password",
@@ -265,7 +281,9 @@
     },
     "/api/v1/auth/me": {
       "get": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Get Me",
         "operationId": "get_me",
         "responses": {
@@ -284,7 +302,9 @@
     },
     "/api/v1/auth/delete-account": {
       "post": {
-        "tags": ["auth"],
+        "tags": [
+          "auth"
+        ],
         "summary": "Delete Account",
         "description": "Delete the account with all its spaces, files and sessions. This cannot be undone.",
         "operationId": "delete_account",
@@ -317,7 +337,9 @@
     },
     "/api/v1/spaces": {
       "get": {
-        "tags": ["spaces"],
+        "tags": [
+          "spaces"
+        ],
         "summary": "List Spaces",
         "description": "Newest first.",
         "operationId": "list_spaces",
@@ -339,7 +361,9 @@
         }
       },
       "post": {
-        "tags": ["spaces"],
+        "tags": [
+          "spaces"
+        ],
         "summary": "Create Space",
         "operationId": "create_space",
         "requestBody": {
@@ -378,7 +402,9 @@
     },
     "/api/v1/spaces/{space_id}": {
       "get": {
-        "tags": ["spaces"],
+        "tags": [
+          "spaces"
+        ],
         "summary": "Get Space",
         "operationId": "get_space",
         "parameters": [
@@ -417,7 +443,9 @@
         }
       },
       "patch": {
-        "tags": ["spaces"],
+        "tags": [
+          "spaces"
+        ],
         "summary": "Rename Space",
         "operationId": "rename_space",
         "parameters": [
@@ -466,7 +494,9 @@
         }
       },
       "delete": {
-        "tags": ["spaces"],
+        "tags": [
+          "spaces"
+        ],
         "summary": "Delete Space",
         "description": "Delete the space with all its documents and sessions. This cannot be undone.",
         "operationId": "delete_space",
@@ -501,7 +531,9 @@
     },
     "/api/v1/spaces/{space_id}/documents": {
       "post": {
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "summary": "Upload Document",
         "description": "Store a file and process it in the background. Poll it until `ready` or `failed`.",
         "operationId": "upload_document",
@@ -551,7 +583,9 @@
         }
       },
       "get": {
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "summary": "List Documents",
         "operationId": "list_documents",
         "parameters": [
@@ -596,7 +630,9 @@
     },
     "/api/v1/documents/{document_id}": {
       "get": {
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "summary": "Get Document",
         "operationId": "get_document",
         "parameters": [
@@ -635,7 +671,9 @@
         }
       },
       "delete": {
-        "tags": ["documents"],
+        "tags": [
+          "documents"
+        ],
         "summary": "Delete Document",
         "description": "The tutor can no longer look it up. What was already said about it stays in the sessions.",
         "operationId": "delete_document",
@@ -670,7 +708,9 @@
     },
     "/api/v1/models": {
       "get": {
-        "tags": ["models"],
+        "tags": [
+          "models"
+        ],
         "summary": "List Models",
         "description": "List every chat model the server's keys can use, grouped by provider.",
         "operationId": "list_models",
@@ -690,7 +730,9 @@
     },
     "/api/v1/tutor/modes": {
       "get": {
-        "tags": ["tutor"],
+        "tags": [
+          "tutor"
+        ],
         "summary": "List Modes",
         "description": "List the audio and video providers, and whether each one is set up.",
         "operationId": "list_modes",
@@ -714,7 +756,9 @@
     },
     "/api/v1/tutor/connections": {
       "post": {
-        "tags": ["tutor"],
+        "tags": [
+          "tutor"
+        ],
         "summary": "Create Connection",
         "description": "Get tokens for audio or video. To switch mode or provider, close it and create another.",
         "operationId": "create_connection",
@@ -752,9 +796,53 @@
         }
       }
     },
+    "/api/v1/tutor/transcriptions": {
+      "post": {
+        "tags": [
+          "tutor"
+        ],
+        "summary": "Transcribe",
+        "description": "Turn a short WAV recording into text, for a voice session without a voice provider.\n\nThe recording is not stored. Send the text as a message to get the tutor's answer.",
+        "operationId": "transcribe",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_transcribe_api_v1_tutor_transcriptions_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranscriptionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/spaces/{space_id}/sessions": {
       "post": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Create Session",
         "description": "Start with a clean slate. The tutor knows the space's documents, but no other session.",
         "operationId": "create_session",
@@ -804,7 +892,9 @@
         }
       },
       "get": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "List Sessions",
         "description": "Most recently used first.",
         "operationId": "list_sessions",
@@ -850,7 +940,9 @@
     },
     "/api/v1/sessions/{session_id}": {
       "get": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Get Session",
         "operationId": "get_session",
         "parameters": [
@@ -889,7 +981,9 @@
         }
       },
       "patch": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Rename Session",
         "operationId": "rename_session",
         "parameters": [
@@ -938,7 +1032,9 @@
         }
       },
       "delete": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Delete Session",
         "description": "Delete the conversation. The space and its documents stay.",
         "operationId": "delete_session",
@@ -973,7 +1069,9 @@
     },
     "/api/v1/sessions/{session_id}/messages": {
       "get": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "List Messages",
         "description": "The newest messages, oldest first. For older ones, pass the lowest position as `before`.",
         "operationId": "list_messages",
@@ -996,7 +1094,7 @@
               "anyOf": [
                 {
                   "type": "integer",
-                  "maximum": 9223372036854775807,
+                  "maximum": 9223372036854776000,
                   "minimum": 0
                 },
                 {
@@ -1047,9 +1145,11 @@
         }
       },
       "post": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Send Message",
-        "description": "Save the message and stream the tutor's reply. Disconnect to interrupt it.\n\nEvents: `started`, `sources` (at most once), `token` (many), then `done` or `error`.\nOn `error`, stop speaking. The code `reply_withdrawn` means the reply turned out to be harmful.",
+        "description": "Save the message and stream the tutor's reply. Disconnect to interrupt it.\n\nEvents: `started`, `sources` and `language` (at most once each), `token` (many), then `done` or\n`error`. Without `language`, the reply is usually in English.\nOn `error`, stop speaking. The code `reply_withdrawn` means the reply turned out to be harmful.",
         "operationId": "send_message",
         "parameters": [
           {
@@ -1114,7 +1214,9 @@
     },
     "/api/v1/sessions/{session_id}/messages/{message_id}": {
       "patch": {
-        "tags": ["sessions"],
+        "tags": [
+          "sessions"
+        ],
         "summary": "Set Heard",
         "description": "After an interruption, say how much the user heard. The tutor remembers only that part.",
         "operationId": "set_heard",
@@ -1189,8 +1291,26 @@
           }
         },
         "type": "object",
-        "required": ["token", "expires_at"],
+        "required": [
+          "token",
+          "expires_at"
+        ],
         "title": "AnamConnection"
+      },
+      "Body_transcribe_api_v1_tutor_transcriptions_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_transcribe_api_v1_tutor_transcriptions_post"
       },
       "Body_upload_document_api_v1_spaces__space_id__documents_post": {
         "properties": {
@@ -1202,14 +1322,19 @@
           }
         },
         "type": "object",
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "title": "Body_upload_document_api_v1_spaces__space_id__documents_post"
       },
       "CameraFrame": {
         "properties": {
           "media_type": {
             "type": "string",
-            "enum": ["image/jpeg", "image/png"],
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ],
             "title": "Media Type"
           },
           "data": {
@@ -1220,7 +1345,10 @@
           }
         },
         "type": "object",
-        "required": ["media_type", "data"],
+        "required": [
+          "media_type",
+          "data"
+        ],
         "title": "CameraFrame",
         "description": "One webcam frame. It is used for this answer only and never stored."
       },
@@ -1237,12 +1365,19 @@
           }
         },
         "type": "object",
-        "required": ["id", "label"],
+        "required": [
+          "id",
+          "label"
+        ],
         "title": "ChatModelRead"
       },
       "DocumentKind": {
         "type": "string",
-        "enum": ["text", "audio", "video"],
+        "enum": [
+          "text",
+          "audio",
+          "video"
+        ],
         "title": "DocumentKind"
       },
       "DocumentRead": {
@@ -1326,7 +1461,12 @@
       },
       "DocumentStatus": {
         "type": "string",
-        "enum": ["pending", "processing", "ready", "failed"],
+        "enum": [
+          "pending",
+          "processing",
+          "ready",
+          "failed"
+        ],
         "title": "DocumentStatus"
       },
       "ElevenLabsConnection": {
@@ -1384,7 +1524,9 @@
           }
         },
         "type": "object",
-        "required": ["email"],
+        "required": [
+          "email"
+        ],
         "title": "EmailRequest"
       },
       "HTTPValidationError": {
@@ -1402,7 +1544,12 @@
       },
       "LLMProviderName": {
         "type": "string",
-        "enum": ["openai", "anthropic", "google", "ollama"],
+        "enum": [
+          "openai",
+          "anthropic",
+          "google",
+          "ollama"
+        ],
         "title": "LLMProviderName"
       },
       "LiveAvatarConnection": {
@@ -1419,7 +1566,9 @@
           }
         },
         "type": "object",
-        "required": ["token"],
+        "required": [
+          "token"
+        ],
         "title": "LiveAvatarConnection"
       },
       "LoginRequest": {
@@ -1437,7 +1586,10 @@
           }
         },
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "title": "LoginRequest"
       },
       "MessageCreate": {
@@ -1492,14 +1644,16 @@
         "properties": {
           "heard_chars": {
             "type": "integer",
-            "maximum": 1000000.0,
-            "minimum": 0.0,
+            "maximum": 1000000,
+            "minimum": 0,
             "title": "Heard Chars",
             "description": "How many characters of the message were spoken"
           }
         },
         "type": "object",
-        "required": ["heard_chars"],
+        "required": [
+          "heard_chars"
+        ],
         "title": "MessageHeard"
       },
       "MessageRead": {
@@ -1570,17 +1724,27 @@
           }
         },
         "type": "object",
-        "required": ["message"],
+        "required": [
+          "message"
+        ],
         "title": "MessageResponse"
       },
       "MessageRole": {
         "type": "string",
-        "enum": ["user", "assistant"],
+        "enum": [
+          "user",
+          "assistant"
+        ],
         "title": "MessageRole"
       },
       "MessageStatus": {
         "type": "string",
-        "enum": ["streaming", "complete", "interrupted", "failed"],
+        "enum": [
+          "streaming",
+          "complete",
+          "interrupted",
+          "failed"
+        ],
         "title": "MessageStatus"
       },
       "ModelCatalogRead": {
@@ -1598,7 +1762,10 @@
           }
         },
         "type": "object",
-        "required": ["default", "providers"],
+        "required": [
+          "default",
+          "providers"
+        ],
         "title": "ModelCatalogRead"
       },
       "ModelProviderRead": {
@@ -1625,7 +1792,12 @@
           }
         },
         "type": "object",
-        "required": ["id", "label", "available", "models"],
+        "required": [
+          "id",
+          "label",
+          "available",
+          "models"
+        ],
         "title": "ModelProviderRead"
       },
       "OpenAIConnection": {
@@ -1647,7 +1819,10 @@
           }
         },
         "type": "object",
-        "required": ["token", "expires_at"],
+        "required": [
+          "token",
+          "expires_at"
+        ],
         "title": "OpenAIConnection"
       },
       "PasswordRequest": {
@@ -1660,7 +1835,9 @@
           }
         },
         "type": "object",
-        "required": ["password"],
+        "required": [
+          "password"
+        ],
         "title": "PasswordRequest"
       },
       "RegisterRequest": {
@@ -1678,7 +1855,10 @@
           }
         },
         "type": "object",
-        "required": ["email", "password"],
+        "required": [
+          "email",
+          "password"
+        ],
         "title": "RegisterRequest"
       },
       "ResetPasswordRequest": {
@@ -1697,7 +1877,10 @@
           }
         },
         "type": "object",
-        "required": ["token", "password"],
+        "required": [
+          "token",
+          "password"
+        ],
         "title": "ResetPasswordRequest"
       },
       "SessionProviderRead": {
@@ -1717,7 +1900,11 @@
           }
         },
         "type": "object",
-        "required": ["id", "label", "available"],
+        "required": [
+          "id",
+          "label",
+          "available"
+        ],
         "title": "SessionProviderRead"
       },
       "SourceRead": {
@@ -1746,7 +1933,11 @@
           }
         },
         "type": "object",
-        "required": ["document_id", "filename", "location"],
+        "required": [
+          "document_id",
+          "filename",
+          "location"
+        ],
         "title": "SourceRead"
       },
       "SpaceRead": {
@@ -1767,7 +1958,11 @@
           }
         },
         "type": "object",
-        "required": ["id", "name", "created_at"],
+        "required": [
+          "id",
+          "name",
+          "created_at"
+        ],
         "title": "SpaceRead"
       },
       "SpaceWrite": {
@@ -1780,7 +1975,9 @@
           }
         },
         "type": "object",
-        "required": ["name"],
+        "required": [
+          "name"
+        ],
         "title": "SpaceWrite"
       },
       "StudySessionCreate": {
@@ -1839,7 +2036,13 @@
           }
         },
         "type": "object",
-        "required": ["id", "space_id", "title", "created_at", "last_active_at"],
+        "required": [
+          "id",
+          "space_id",
+          "title",
+          "created_at",
+          "last_active_at"
+        ],
         "title": "StudySessionRead"
       },
       "StudySessionRename": {
@@ -1852,7 +2055,9 @@
           }
         },
         "type": "object",
-        "required": ["title"],
+        "required": [
+          "title"
+        ],
         "title": "StudySessionRename"
       },
       "TokenRequest": {
@@ -1865,8 +2070,24 @@
           }
         },
         "type": "object",
-        "required": ["token"],
+        "required": [
+          "token"
+        ],
         "title": "TokenRequest"
+      },
+      "TranscriptionRead": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "description": "Empty when nobody spoke"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "TranscriptionRead"
       },
       "TutorConnection": {
         "properties": {
@@ -1901,7 +2122,10 @@
           }
         },
         "type": "object",
-        "required": ["mode", "connection"],
+        "required": [
+          "mode",
+          "connection"
+        ],
         "title": "TutorConnection"
       },
       "TutorConnectionCreate": {
@@ -1923,12 +2147,17 @@
           }
         },
         "type": "object",
-        "required": ["mode"],
+        "required": [
+          "mode"
+        ],
         "title": "TutorConnectionCreate"
       },
       "TutorMode": {
         "type": "string",
-        "enum": ["audio", "video"],
+        "enum": [
+          "audio",
+          "video"
+        ],
         "title": "TutorMode"
       },
       "TutorModeRead": {
@@ -1957,7 +2186,11 @@
           }
         },
         "type": "object",
-        "required": ["mode", "default", "providers"],
+        "required": [
+          "mode",
+          "default",
+          "providers"
+        ],
         "title": "TutorModeRead"
       },
       "UserRead": {
@@ -1973,7 +2206,10 @@
           }
         },
         "type": "object",
-        "required": ["id", "email"],
+        "required": [
+          "id",
+          "email"
+        ],
         "title": "UserRead"
       },
       "ValidationError": {
@@ -2009,7 +2245,11 @@
           }
         },
         "type": "object",
-        "required": ["loc", "msg", "type"],
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
         "title": "ValidationError"
       }
     }

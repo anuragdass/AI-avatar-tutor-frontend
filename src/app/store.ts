@@ -6,7 +6,7 @@ import {
   type UnknownAction,
 } from "@reduxjs/toolkit"
 import { setupListeners } from "@reduxjs/toolkit/query"
-import { useDispatch, useSelector } from "react-redux"
+import { useDispatch, useSelector, useStore } from "react-redux"
 import { api } from "@/api"
 import { signedOut } from "@/features/auth/actions"
 import {
@@ -60,4 +60,5 @@ export type AppThunk<Result = void> = ThunkAction<
 >
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
+export const useAppStore = useStore.withTypes<AppStore>()
 export const useAppSelector = useSelector.withTypes<RootState>()

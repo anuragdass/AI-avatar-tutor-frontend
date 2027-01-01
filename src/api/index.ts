@@ -80,6 +80,14 @@ export const api = generatedApi
           { type: "Document", id: spaceId },
         ],
       }),
+      /** What somebody said in a short recording. */
+      transcribe: build.mutation<{ text: string }, File>({
+        query: (recording) => {
+          const body = new FormData()
+          body.append("file", recording)
+          return { url: "/api/v1/tutor/transcriptions", method: "POST", body }
+        },
+      }),
       /** The first page has the newest messages. Each page is oldest first. */
       readHistory: build.infiniteQuery<MessageRead[], string, number | null>({
         infiniteQueryOptions: {
