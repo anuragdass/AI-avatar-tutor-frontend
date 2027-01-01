@@ -1,4 +1,4 @@
-import { ArrowUpIcon, SquareIcon } from "lucide-react"
+import { ArrowUpIcon, AudioLinesIcon, SquareIcon } from "lucide-react"
 import type { KeyboardEvent, SubmitEvent } from "react"
 import { useAppDispatch, useAppSelector } from "@/app/store"
 import { Button } from "@/components/ui/button"
@@ -8,7 +8,13 @@ import { draftChanged, selectDraft, selectTurn } from "./slice"
 
 const MAX_CHARS = 8000
 
-export function Composer({ sessionId }: { sessionId: string }) {
+export function Composer({
+  sessionId,
+  onTalk,
+}: {
+  sessionId: string
+  onTalk: () => void
+}) {
   const dispatch = useAppDispatch()
   const text = useAppSelector((state) => selectDraft(state, sessionId))
   const isAnswering = useAppSelector((state) => {
@@ -52,6 +58,15 @@ export function Composer({ sessionId }: { sessionId: string }) {
           onKeyDown={onKeyDown}
           className="max-h-48 min-h-11 resize-none py-2.5 text-base md:text-base"
         />
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11"
+          onClick={onTalk}
+        >
+          <AudioLinesIcon data-icon="inline-start" aria-hidden />
+          Talk
+        </Button>
         {isAnswering && !content ? (
           <Button
             type="button"

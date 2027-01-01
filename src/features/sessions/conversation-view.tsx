@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useReadHistoryInfiniteQuery } from "@/api"
 import { getErrorMessage } from "@/api/errors"
 import { useAppDispatch, useAppSelector } from "@/app/store"
@@ -6,6 +6,7 @@ import { Problem } from "@/components/app/problem"
 import { SubmitButton } from "@/components/app/submit-button"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { VoiceBar } from "@/features/voice/voice-bar"
 import { Composer } from "./composer"
 import { sendMessage } from "./conversation"
 import { LiveTurn, SavedMessage } from "./message"
@@ -15,6 +16,7 @@ import { useStickToEnd } from "./use-stick-to-end"
 export function Conversation({ sessionId }: { sessionId: string }) {
   const history = useReadHistoryInfiniteQuery(sessionId)
   const turn = useAppSelector((state) => selectTurn(state, sessionId))
+  const [isTalking, setIsTalking] = useState(false)
   const dispatch = useAppDispatch()
 
   const all = history.data?.pages.toReversed().flat()
@@ -56,6 +58,8 @@ export function Conversation({ sessionId }: { sessionId: string }) {
         <div
           role="log"
           aria-label="Conversation"
+          // The voice already says it.
+          aria-live={isTalking ? "off" : "polite"}
           aria-busy={!!turn && turn.phase !== "failed"}
           className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 md:px-6"
         >
@@ -103,7 +107,11 @@ export function Conversation({ sessionId }: { sessionId: string }) {
           )}
         </div>
       </div>
-      <Composer sessionId={sessionId} />
+      {isTalking ? (
+        <VoiceBar sessionId={sessionId} onEnd={() => setIsTalking(false)} />
+      ) : (
+        <Composer sessionId={sessionId} onTalk={() => setIsTalking(true)} />
+      )}
     </>
   )
 }
