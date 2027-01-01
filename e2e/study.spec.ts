@@ -4,6 +4,8 @@ import { expect, test, type Page } from "@playwright/test"
 const NOTES = `Volcanoes erupt magma, ash and gases. Magma that reaches the surface is called lava.
 Lava is usually between 700 and 1200 degrees Celsius. Shield volcanoes have gentle slopes.`
 
+const LONG_NAME = `${"a-scan-with-a-very-long-name-".repeat(4)}.txt`
+
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)).toEqual(
@@ -46,14 +48,17 @@ test("a learner studies a file, from the first visit to deleting the account", a
       mimeType: "text/plain",
       buffer: Buffer.from(NOTES),
     },
-    { name: "blank.txt", mimeType: "text/plain", buffer: Buffer.from("  ") },
+    { name: LONG_NAME, mimeType: "text/plain", buffer: Buffer.from("  ") },
   ])
   await expect(page.getByText("Ready", { exact: true })).toBeVisible()
   await expect(page.getByText("Not readable")).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: `Delete ${LONG_NAME}` })
+  ).toBeInViewport({ ratio: 1 })
   await expectAccessible(page)
   await shot("2-space")
 
-  await page.getByRole("button", { name: "New session" }).click()
+  await page.getByRole("button", { name: "New session", exact: true }).click()
   const log = page.getByRole("log")
   await expect(log).toHaveAttribute("aria-busy", "false")
   await expect(log).toContainText("Tutor:")
@@ -71,6 +76,17 @@ test("a learner studies a file, from the first visit to deleting the account", a
   ).toBeVisible()
   await expectAccessible(page)
   await shot("3-session")
+
+  await log.getByRole("button", { name: "volcanoes.txt" }).first().click()
+  const source = page.getByRole("dialog", { name: "volcanoes.txt" })
+  await expect(source.getByText(/700 and 1200 degrees/)).toBeVisible()
+  await expectAccessible(page)
+  await shot("3-source")
+  const file = page.waitForEvent("popup")
+  await source.getByRole("link", { name: "Open the file" }).click()
+  await expect((await file).locator("body")).toContainText("Shield volcanoes")
+  await (await file).close()
+  await page.keyboard.press("Escape")
 
   await box.fill(
     "Tell me everything about volcanoes, in as much detail as you can."
@@ -90,7 +106,7 @@ test("a learner studies a file, from the first visit to deleting the account", a
   expect(width).toBeLessThanOrEqual(390)
   await page.setViewportSize({ width: 1280, height: 720 })
 
-  await page.getByRole("button", { name: /@example.com/ }).click()
+  await page.getByRole("button", { name: "Account" }).click()
   await page.getByRole("menuitem", { name: "Delete account" }).click()
   await page.getByLabel("Password").fill(password)
   await page.getByRole("button", { name: "Delete everything" }).click()

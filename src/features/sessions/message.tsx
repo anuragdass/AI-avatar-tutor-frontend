@@ -1,9 +1,8 @@
-import { FileTextIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import type { MessageRead, SourceRead } from "@/api"
-import { Badge } from "@/components/ui/badge"
+import { LogoMark } from "@/components/app/logo"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
+import { SourceList } from "@/features/documents/source-viewer"
 import type { Turn } from "./slice"
 
 export function SavedMessage({ message }: { message: MessageRead }) {
@@ -37,8 +36,9 @@ export function LiveTurn({
     <>
       {turn.content !== null && <UserMessage>{turn.content}</UserMessage>}
       {turn.phase === "waiting" && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Spinner aria-hidden /> Thinking
+        <p className="flex items-center gap-3.5 text-muted-foreground">
+          <LogoMark className="motion-safe:animate-pulse" />
+          <span className="motion-safe:animate-pulse">Thinking</span>
         </p>
       )}
       {turn.reply && (
@@ -61,7 +61,7 @@ export function LiveTurn({
 
 function UserMessage({ children }: { children: string }) {
   return (
-    <div className="max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-2.5 break-words whitespace-pre-wrap text-primary-foreground">
+    <div className="max-w-[85%] self-end rounded-3xl rounded-br-lg bg-secondary px-4.5 py-2.5 leading-relaxed break-words whitespace-pre-wrap text-secondary-foreground">
       <span className="sr-only">You: </span>
       <span dir="auto">{children}</span>
     </div>
@@ -76,32 +76,19 @@ function TutorMessage({
   children: ReactNode
 }) {
   return (
-    <div className="grid gap-3">
-      <span className="sr-only">Tutor: </span>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-3">
+      <LogoMark />
       <div
         dir="auto"
-        className="leading-relaxed break-words whitespace-pre-wrap"
+        className="pt-0.5 leading-relaxed break-words whitespace-pre-wrap"
       >
+        <span className="sr-only">Tutor: </span>
         {children}
       </div>
       {sources.length > 0 && (
-        <ul aria-label="Sources" className="flex flex-wrap gap-1.5">
-          {sources.map((source) => (
-            <li
-              key={`${source.document_id} ${source.location}`}
-              className="max-w-full"
-            >
-              <Badge variant="outline" className="max-w-full">
-                <FileTextIcon data-icon="inline-start" aria-hidden />
-                <span className="truncate">
-                  {[source.filename, source.location]
-                    .filter(Boolean)
-                    .join(", ")}
-                </span>
-              </Badge>
-            </li>
-          ))}
-        </ul>
+        <div className="col-start-2 min-w-0">
+          <SourceList sources={sources} />
+        </div>
       )}
     </div>
   )
