@@ -2,6 +2,7 @@ import { addListener, isAnyOf } from "@reduxjs/toolkit"
 import { api } from "@/api"
 import { getErrorMessage } from "@/api/errors"
 import type { ChatEvent } from "@/api/events"
+import { loadSpeech } from "@/api/speech"
 import type { AppDispatch, AppStore, RootState } from "@/app/store"
 import {
   cutReply,
@@ -17,12 +18,15 @@ import {
 } from "@/features/sessions/slice"
 import { isEcho } from "./echo"
 import { MicrophoneError, openMicrophone, type Microphone } from "./microphone"
-import { Speaker } from "./speaker"
-import { loadVoices } from "./voices"
+import { openPlayer, type Player } from "./player"
+import { Speaker, type Caption } from "./speaker"
 
 const MAX_CHARS = 8000
 /** One can be a coincidence: the user may repeat the tutor's words. */
 const MAX_ECHOES = 2
+/** The microphone also records this much from before somebody began to speak. */
+const ECHO_SECONDS = 3
+const DETECTION_SECONDS = 0.5
 
 export type VoicePhase =
   "starting" | "listening" | "hearing" | "thinking" | "speaking"
@@ -45,7 +49,7 @@ const addAppListener = addListener.withTypes<RootState, AppDispatch>()
 export class VoiceSession {
   #store: AppStore
   #sessionId: string
-  #onLevel: (level: number) => void = () => {}
+  #userLevel = 0
   #subscribers = new Set<() => void>()
   #state: VoiceState = {
     phase: "starting",
@@ -53,10 +57,8 @@ export class VoiceSession {
     notice: null,
     error: null,
   }
-  #speaker = new Speaker({
-    onChange: () => this.#update(),
-    onProblem: (notice) => this.#update({ notice }),
-  })
+  #player: Player | null = null
+  #speaker: Speaker | null = null
   #microphone: Microphone | null = null
   /** Ends this start. Whatever still arrives from before is ignored. */
   #running: AbortController | null = null
@@ -72,7 +74,6 @@ export class VoiceSession {
   /** What the tutor was saying when the user, or the tutor's echo, began to speak. */
   #spokenOver = ""
   #echoes = 0
-  #isIgnoring = false
 
   constructor(store: AppStore, sessionId: string) {
     this.#store = store
@@ -86,31 +87,38 @@ export class VoiceSession {
 
   getState = () => this.#state
 
-  /** How loud the user is, from 0 to 1. Too often for the state. */
-  watchLevel(onLevel: (level: number) => void) {
-    this.#onLevel = onLevel
-  }
+  /** How loud the user and the tutor are, from 0 to 1. Too often for the state. */
+  getLevels = () => ({
+    user: this.#state.isMuted ? 0 : this.#userLevel,
+    tutor: this.#speaker?.isAudible ? (this.#player?.level() ?? 0) : 0,
+  })
+
+  /** What the tutor is saying, for captions that follow the voice. */
+  getCaption = (): Caption | null => this.#speaker?.caption ?? null
 
   start = async () => {
     this.end()
     const running = new AbortController()
     this.#running = running
     this.#update({ isMuted: false, notice: null, error: null })
-    if (!("speechSynthesis" in window)) {
-      this.#fail("This browser cannot read aloud. Please try another one.")
-      return
-    }
+    const player = openPlayer()
+    this.#player = player
+    this.#speaker = new Speaker({
+      player,
+      load: loadSpeech,
+      onChange: () => this.#update(),
+      onProblem: (error) => this.#update({ notice: getErrorMessage(error) }),
+    })
     this.#followReplies(running.signal)
     try {
-      const [microphone] = await Promise.all([
-        openMicrophone({
-          onSpeechStart: this.#onSpeechStart,
-          onSpeechEnd: this.#onSpeechEnd,
-          onLevel: (level) => this.#onLevel(level),
-          onLost: () => this.#fail("The microphone was disconnected."),
-        }),
-        loadVoices(),
-      ])
+      const microphone = await openMicrophone({
+        onSpeechStart: this.#onSpeechStart,
+        onSpeechEnd: this.#onSpeechEnd,
+        onLevel: (level) => {
+          this.#userLevel = level
+        },
+        onLost: () => this.#fail("The microphone was disconnected."),
+      })
       if (running.signal.aborted) {
         microphone.close()
         return
@@ -133,17 +141,17 @@ export class VoiceSession {
     this.#running = null
     this.#microphone?.close()
     this.#microphone = null
-    this.#speaker.stop()
-    this.#speaker.release()
+    this.#speaker?.stop()
+    this.#speaker = null
+    this.#player?.close()
+    this.#player = null
     this.#isHearing = false
-    this.#isIgnoring = false
     this.#said = []
     this.#echoes = 0
-    this.#onLevel(0)
+    this.#userLevel = 0
   }
 
   setMuted = (isMuted: boolean) => {
-    this.#microphone?.setMuted(isMuted)
     this.#update({ isMuted })
   }
 
@@ -160,6 +168,11 @@ export class VoiceSession {
 
   #update(changes: Partial<VoiceState> = {}) {
     this.#state = { ...this.#state, ...changes, phase: this.#getPhase() }
+    const isReading = !!this.#speaker?.isReading
+    this.#microphone?.setCautious(isReading)
+    // When the browser cannot remove the tutor's voice, take turns instead.
+    const isDeaf = isReading && this.#echoes >= MAX_ECHOES
+    this.#microphone?.setMuted(this.#state.isMuted || isDeaf)
     this.#subscribers.forEach((notify) => notify())
   }
 
@@ -167,7 +180,7 @@ export class VoiceSession {
     if (!this.#microphone) return "starting"
     if (this.#isHearing) return "hearing"
     if (this.#transcribingCount > 0) return "thinking"
-    if (this.#speaker.isReading) return "speaking"
+    if (this.#speaker?.isReading) return "speaking"
     const turn = selectTurn(this.#store.getState(), this.#sessionId)
     const isAnswering = !!turn && turn.phase !== "failed"
     return isAnswering ? "thinking" : "listening"
@@ -180,7 +193,7 @@ export class VoiceSession {
     const turn = selectTurn(this.#store.getState(), this.#sessionId)
     if (turn && turn.phase !== "failed") {
       this.#beginReply(turn.replyId)
-      this.#speaker.append(turn.reply)
+      this.#speaker?.append(turn.reply)
     }
     const unsubscribe = this.#store.dispatch(
       addAppListener({
@@ -205,16 +218,16 @@ export class VoiceSession {
   #beginReply(replyId: string | null) {
     this.#replyId = replyId
     this.#isReplyComplete = false
-    this.#speaker.begin()
+    this.#speaker?.begin()
   }
 
   #onReplyEvent(event: ChatEvent) {
     if (event.type === "started") this.#replyId = event.message_id
-    if (event.type === "language") this.#speaker.setLanguage(event.language)
-    if (event.type === "token") this.#speaker.append(event.text)
+    if (event.type === "language") this.#speaker?.setLanguage(event.language)
+    if (event.type === "token") this.#speaker?.append(event.text)
     if (event.type === "done") {
       this.#isReplyComplete = true
-      this.#speaker.complete()
+      this.#speaker?.complete()
     }
     if (event.type === "error") this.#sayProblem(event.message)
   }
@@ -222,17 +235,17 @@ export class VoiceSession {
   /** Somebody who listens does not see it on the screen. */
   #sayProblem(text: string) {
     this.#beginReply(null)
-    this.#speaker.append(text)
-    this.#speaker.complete()
+    this.#speaker?.append(text)
+    this.#speaker?.complete()
   }
 
   /** The tutor remembers only what the user has heard of the reply. */
   async #stopTutor() {
-    const heardChars = this.#speaker.heardChars
-    const wasCut = this.#speaker.isBusy
+    if (!this.#speaker) return
+    const { heardChars, isBusy: wasCut } = this.#speaker
     const replyId = this.#replyId
-    this.#speaker.stop()
-    this.#speaker.release()
+    this.#speaker?.stop()
+    this.#speaker?.release()
     await this.#store.dispatch(stopReply(this.#sessionId, heardChars))
     if (wasCut && replyId && this.#isReplyComplete) {
       await this.#store.dispatch(
@@ -244,21 +257,17 @@ export class VoiceSession {
   // The user
 
   #onSpeechStart = () => {
-    this.#spokenOver = this.#speaker.recentText
-    if (this.#spokenOver && this.#echoes >= MAX_ECHOES) {
-      this.#isIgnoring = true
-      return
-    }
+    const speaker = this.#speaker
+    // Not only while the tutor can be heard: the detector needs a moment to notice speech.
+    const isOver =
+      speaker?.isReading || speaker?.getRecentText(DETECTION_SECONDS)
+    this.#spokenOver = isOver ? speaker!.getRecentText(ECHO_SECONDS) : ""
     this.#isHearing = true
-    this.#speaker.hold()
+    this.#speaker?.hold()
     this.#update({ notice: null })
   }
 
   #onSpeechEnd = (recording: File) => {
-    if (this.#isIgnoring) {
-      this.#isIgnoring = false
-      return
-    }
     const running = this.#running
     const spokenOver = this.#spokenOver
     this.#isHearing = false
@@ -293,7 +302,7 @@ export class VoiceSession {
     if (this.#echoes >= MAX_ECHOES) {
       this.#update({
         notice:
-          "Your microphone picks up the tutor's voice. Press Interrupt to stop the tutor, or use headphones to do it by speaking.",
+          "Your microphone picks up my voice, so I won't listen while I speak. Press Interrupt to stop me, or use headphones.",
       })
     }
     return true
@@ -303,7 +312,7 @@ export class VoiceSession {
     // The user went on speaking, so this was only the first part.
     if (this.#isHearing || this.#transcribingCount > 0) return
     if (this.#said.length === 0) {
-      this.#speaker.release()
+      this.#speaker?.release()
       return
     }
     const content = this.#said.join(" ").slice(0, MAX_CHARS)

@@ -1,4 +1,5 @@
-import { api, API_URL } from "@/api"
+import { api } from "@/api"
+import { getUrl } from "@/api/base"
 import { getErrorMessage } from "@/api/errors"
 import { readEvents } from "@/api/events"
 import type { AppThunk } from "@/app/store"
@@ -92,23 +93,17 @@ const runTurn =
   ): AppThunk<Promise<void>> =>
   async (dispatch, getState) => {
     try {
-      const response = await fetch(
-        new URL(
-          `/api/v1/sessions/${sessionId}/messages`,
-          API_URL || window.location.origin
-        ),
-        {
-          method: "POST",
-          credentials: "include",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            id,
-            content: content ?? undefined,
-            model: selectModel(getState()) ?? undefined,
-          }),
-          signal,
-        }
-      )
+      const response = await fetch(getUrl(`/sessions/${sessionId}/messages`), {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id,
+          content: content ?? undefined,
+          model: selectModel(getState()) ?? undefined,
+        }),
+        signal,
+      })
       if (!response.ok || !response.body) {
         const data: unknown = await response.json().catch(() => null)
         const error = getErrorMessage({ status: response.status, data })
@@ -138,11 +133,12 @@ const runTurn =
       dispatch(draftChanged({ sessionId, text: content }))
     }
     dispatch(turnEnded(sessionId))
-    // The first message names the session, and each one moves it to the top of the list.
+    // The first message names the session. Each one moves it and its space to the top.
     dispatch(
       api.util.invalidateTags([
         { type: "Session", id: "LIST" },
         { type: "Session", id: sessionId },
+        { type: "Space", id: "LIST" },
       ])
     )
   }

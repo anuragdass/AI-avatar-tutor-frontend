@@ -1,7 +1,19 @@
+import { getLevel } from "./player"
+
 const ASSETS = `${import.meta.env.BASE_URL}voice/`
 /** A learner who thinks for a moment has not finished yet. */
-const PAUSE_MS = 1000
-const SHORTEST_SPEECH_MS = 250
+const PAUSE_MS = 900
+const NORMAL = {
+  positiveSpeechThreshold: 0.4,
+  negativeSpeechThreshold: 0.3,
+  minSpeechMs: 250,
+}
+/** While the tutor speaks, only clear speech counts as an interruption. */
+const CAUTIOUS = {
+  positiveSpeechThreshold: 0.65,
+  negativeSpeechThreshold: 0.45,
+  minSpeechMs: 380,
+}
 
 export type MicrophoneEvents = {
   onSpeechStart: () => void
@@ -14,6 +26,7 @@ export type MicrophoneEvents = {
 
 export type Microphone = {
   setMuted: (isMuted: boolean) => void
+  setCautious: (isCautious: boolean) => void
   close: () => void
 }
 
@@ -60,6 +73,11 @@ export async function openMicrophone(
   try {
     // Large, so it loads only when somebody wants to talk.
     const { MicVAD, utils } = await import("@ricky0123/vad-web")
+    let hasStarted = false
+    const start = () => {
+      if (!hasStarted) events.onSpeechStart()
+      hasStarted = true
+    }
     const detector = await MicVAD.new({
       model: "v5",
       baseAssetPath: ASSETS,
@@ -70,11 +88,13 @@ export async function openMicrophone(
       },
       getStream: () => Promise.resolve(stream),
       redemptionMs: PAUSE_MS,
-      minSpeechMs: SHORTEST_SPEECH_MS,
+      ...NORMAL,
       onFrameProcessed: (_, frame) => events.onLevel(getLevel(frame)),
       // Not `onSpeechStart`, which also reports a cough or a click.
-      onSpeechRealStart: events.onSpeechStart,
+      onSpeechRealStart: start,
       onSpeechEnd: (samples) => {
+        start() // the detector leaves it out when its settings change during the speech
+        hasStarted = false
         const wav = utils.encodeWAV(samples, 1, 16000, 1, 16)
         events.onSpeechEnd(new File([wav], "speech.wav", { type: "audio/wav" }))
       },
@@ -84,6 +104,8 @@ export async function openMicrophone(
       setMuted: (isMuted) => {
         track.enabled = !isMuted
       },
+      setCautious: (isCautious) =>
+        detector.setOptions(isCautious ? CAUTIOUS : NORMAL),
       close: () => {
         track.removeEventListener("ended", events.onLost)
         void detector.destroy()
@@ -93,9 +115,4 @@ export async function openMicrophone(
     track.stop()
     throw explain(error)
   }
-}
-
-function getLevel(frame: Float32Array): number {
-  const power = frame.reduce((sum, value) => sum + value * value, 0)
-  return Math.min(1, Math.sqrt(power / frame.length) * 8)
 }

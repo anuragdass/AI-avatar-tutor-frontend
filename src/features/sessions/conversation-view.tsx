@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useLocation } from "react-router"
 import { useReadHistoryInfiniteQuery } from "@/api"
 import { getErrorMessage } from "@/api/errors"
 import { useAppDispatch, useAppSelector } from "@/app/store"
@@ -6,17 +7,29 @@ import { Problem } from "@/components/app/problem"
 import { SubmitButton } from "@/components/app/submit-button"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { VoiceBar } from "@/features/voice/voice-bar"
+import { VoiceStage } from "@/features/voice/voice-stage"
 import { Composer } from "./composer"
 import { sendMessage } from "./conversation"
 import { LiveTurn, SavedMessage } from "./message"
 import { selectTurn } from "./slice"
+import { Suggestions } from "./suggestions"
+import { wantsToTalk } from "./use-start-session"
 import { useStickToEnd } from "./use-stick-to-end"
 
-export function Conversation({ sessionId }: { sessionId: string }) {
+export function Conversation({
+  sessionId,
+  title,
+}: {
+  sessionId: string
+  title: string
+}) {
   const history = useReadHistoryInfiniteQuery(sessionId)
   const turn = useAppSelector((state) => selectTurn(state, sessionId))
-  const [isTalking, setIsTalking] = useState(false)
+  const location = useLocation()
+  // Not after a reload: browsers play sound only once the user has done something.
+  const [isTalking, setIsTalking] = useState(
+    () => wantsToTalk(location.state) && navigator.userActivation?.hasBeenActive
+  )
   const dispatch = useAppDispatch()
 
   const all = history.data?.pages.toReversed().flat()
@@ -52,66 +65,77 @@ export function Conversation({ sessionId }: { sessionId: string }) {
   const canRetry =
     !turn && last?.role === "assistant" && last.status === "failed"
 
+  const log = (
+    <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain">
+      <div
+        role="log"
+        aria-label="Conversation"
+        // The voice already says it.
+        aria-live={isTalking ? "off" : "polite"}
+        aria-busy={!!turn && turn.phase !== "failed"}
+        className="mx-auto flex max-w-3xl flex-col gap-8 px-4 py-8 md:px-9"
+      >
+        {history.hasNextPage && (
+          <SubmitButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="self-center"
+            isBusy={history.isFetchingNextPage}
+            onClick={() => void history.fetchNextPage()}
+          >
+            Show older messages
+          </SubmitButton>
+        )}
+        {saved.map((message) => (
+          <SavedMessage key={message.id} message={message} />
+        ))}
+        {canRetry && (
+          <Button
+            variant="outline"
+            className="self-start"
+            onClick={() =>
+              void dispatch(
+                sendMessage({
+                  sessionId,
+                  content: question?.content ?? null,
+                  id: question?.id,
+                })
+              )
+            }
+          >
+            Try again
+          </Button>
+        )}
+        {turn && (
+          <LiveTurn
+            turn={turn}
+            onRetry={() =>
+              void dispatch(
+                sendMessage({ sessionId, content: turn.content, id: turn.id })
+              )
+            }
+          />
+        )}
+        {!question && !turn && !canRetry && !isTalking && (
+          <Suggestions sessionId={sessionId} />
+        )}
+      </div>
+    </div>
+  )
+  if (isTalking)
+    return (
+      <VoiceStage
+        sessionId={sessionId}
+        title={title}
+        transcript={log}
+        onEnd={() => setIsTalking(false)}
+      />
+    )
   return (
     <>
-      <div ref={scroller} className="flex-1 overflow-y-auto overscroll-contain">
-        <div
-          role="log"
-          aria-label="Conversation"
-          // The voice already says it.
-          aria-live={isTalking ? "off" : "polite"}
-          aria-busy={!!turn && turn.phase !== "failed"}
-          className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6 md:px-6"
-        >
-          {history.hasNextPage && (
-            <SubmitButton
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="self-center"
-              isBusy={history.isFetchingNextPage}
-              onClick={() => void history.fetchNextPage()}
-            >
-              Show older messages
-            </SubmitButton>
-          )}
-          {saved.map((message) => (
-            <SavedMessage key={message.id} message={message} />
-          ))}
-          {canRetry && (
-            <Button
-              variant="outline"
-              className="self-start"
-              onClick={() =>
-                void dispatch(
-                  sendMessage({
-                    sessionId,
-                    content: question?.content ?? null,
-                    id: question?.id,
-                  })
-                )
-              }
-            >
-              Try again
-            </Button>
-          )}
-          {turn && (
-            <LiveTurn
-              turn={turn}
-              onRetry={() =>
-                void dispatch(
-                  sendMessage({ sessionId, content: turn.content, id: turn.id })
-                )
-              }
-            />
-          )}
-        </div>
-      </div>
-      {isTalking ? (
-        <VoiceBar sessionId={sessionId} onEnd={() => setIsTalking(false)} />
-      ) : (
-        <Composer sessionId={sessionId} onTalk={() => setIsTalking(true)} />
-      )}
+      {log}
+      <Composer sessionId={sessionId} onTalk={() => setIsTalking(true)} />
     </>
   )
 }

@@ -41,3 +41,6 @@ window.ResizeObserver ??= class {
 }
 Element.prototype.scrollIntoView ??= () => {}
 Element.prototype.hasPointerCapture ??= () => false
+
+// jsdom cannot draw. It would print a warning for each picture.
+HTMLCanvasElement.prototype.getContext = () => null

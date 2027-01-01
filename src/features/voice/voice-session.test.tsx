@@ -1,19 +1,25 @@
-import { act, cleanup, screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import { http, HttpResponse } from "msw"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import { session, space, startBackend } from "@/test/backend"
 import { openApp } from "@/test/render"
 import { controlledReply, failure, message, server, url } from "@/test/server"
-import { fakeSpeech } from "@/test/speech"
+import { fakePlayer } from "@/test/player"
 import {
   MicrophoneError,
   openMicrophone,
   type MicrophoneEvents,
 } from "./microphone"
+import { openPlayer } from "./player"
 
 vi.mock(import("./microphone"), async (original) => ({
   ...(await original()),
   openMicrophone: vi.fn(),
+}))
+
+vi.mock(import("./player"), async (original) => ({
+  ...(await original()),
+  openPlayer: vi.fn(),
 }))
 
 const PATH = "/spaces/space1/sessions/s1"
@@ -23,16 +29,21 @@ const past = [
 ]
 const scene = { spaces: [space()], sessions: [session()], messages: past }
 
-let speech: ReturnType<typeof fakeSpeech>
+let speech: ReturnType<typeof fakePlayer>
+let spoken: { text: string; language: string | null }[]
 let microphone: MicrophoneEvents
 const setMuted = vi.fn()
+const setCautious = vi.fn()
 const close = vi.fn()
 /** What the backend understands, one for each recording. */
 let transcripts: (string | Promise<string>)[]
 let heard: { id: string; heard_chars: number }[]
 
 beforeEach(() => {
-  speech = fakeSpeech()
+  speech = fakePlayer()
+  vi.mocked(openPlayer).mockReturnValue(speech.player)
+  spoken = []
+  setCautious.mockClear()
   transcripts = []
   heard = []
   setMuted.mockClear()
@@ -40,12 +51,8 @@ beforeEach(() => {
   vi.mocked(openMicrophone).mockReset()
   vi.mocked(openMicrophone).mockImplementation((events) => {
     microphone = events
-    return Promise.resolve({ setMuted, close })
+    return Promise.resolve({ setMuted, setCautious, close })
   })
-})
-afterEach(() => {
-  cleanup() // ends the voice session, which still needs the voice
-  vi.unstubAllGlobals()
 })
 
 function answerRequests() {
@@ -54,6 +61,11 @@ function answerRequests() {
       const file = (await request.formData()).get("file") as File
       expect(file.type).toBe("audio/wav")
       return HttpResponse.json({ text: await transcripts.shift() })
+    }),
+    http.post(url("/tutor/speech"), async ({ request }) => {
+      const body = (await request.json()) as (typeof spoken)[number]
+      spoken.push(body)
+      return new HttpResponse(body.text) // the fake player shows it
     }),
     http.patch(
       url("/sessions/s1/messages/:id"),
@@ -103,16 +115,18 @@ async function askAndListen(reply: ReturnType<typeof controlledReply>) {
 }
 
 it("sends what the user says and reads the answer aloud", async () => {
-  const { reply } = await talk()
+  const { reply, user } = await talk()
   await status("Listening")
   expect(screen.queryByLabelText("Your message")).not.toBeInTheDocument()
   transcripts.push("How hot is lava?")
   startSpeaking()
-  await status("Listening to you")
+  await status("Hearing you")
   stopSpeaking()
   await status("Thinking")
   await requests(reply, 1)
   expect(reply.requests[0]).toMatchObject({ content: "How hot is lava?" })
+  expect(screen.getByText("“How hot is lava?”")).toBeVisible()
+  await user.click(screen.getByRole("button", { name: "Transcript" }))
   expect(
     within(screen.getByRole("log")).getByText("How hot is lava?")
   ).toBeVisible()
@@ -121,7 +135,7 @@ it("sends what the user says and reads the answer aloud", async () => {
   reply.send({ type: "language", language: "Hindi" })
   reply.send({ type: "token", text: "Bahut garam. Haan" })
   await status("Speaking")
-  expect(speech.started[0].lang).toBe("hi-IN")
+  expect(spoken[0].language).toBe("Hindi")
   reply.finish()
   await waitFor(() => act(() => speech.finish()))
   await waitFor(() => expect(speech.texts()).toEqual(["Bahut garam.", "Haan"]))
@@ -146,7 +160,7 @@ describe("interrupting", () => {
     server.use(next.handler)
     transcripts.push("Wait, what is lava?")
     startSpeaking()
-    expect(speech.isSpeaking()).toBe(false) // at once, before the words are known
+    expect(speech.isPlaying()).toBe(false) // at once, before the words are known
     stopSpeaking()
     expect(screen.getByText("Thinking")).toBeVisible()
     await requests(next, 1)
@@ -155,8 +169,9 @@ describe("interrupting", () => {
   })
 
   it("also cuts a reply that is complete but not yet read to the end", async () => {
-    const { reply, data } = await talk()
+    const { reply, data, user } = await talk()
     await askAndListen(reply)
+    await user.click(screen.getByRole("button", { name: "Transcript" }))
     data.messages.push(
       message({ position: 3, content: "How hot is lava?" }),
       message({
@@ -182,7 +197,7 @@ describe("interrupting", () => {
     await askAndListen(reply)
     await user.click(screen.getByRole("button", { name: "Interrupt" }))
     await status("Listening")
-    expect(speech.isSpeaking()).toBe(false)
+    expect(speech.isPlaying()).toBe(false)
     expect(heard).toEqual([{ id: "r1", heard_chars: 0 }])
     expect(reply.requests).toHaveLength(1)
   })
@@ -193,30 +208,48 @@ describe("interrupting", () => {
     act(() => speech.reach("hot"))
     say("")
     await waitFor(() =>
-      expect(speech.texts()).toEqual(["It is very hot.", "hot."])
+      expect(speech.texts()).toEqual(["It is very hot.", "It is very hot."])
     )
     expect(reply.requests).toHaveLength(1)
     expect(heard).toEqual([])
   })
 
+  it("hears the end of its own voice, and does not answer it", async () => {
+    const { reply } = await talk()
+    await askAndListen(reply)
+    reply.finish()
+    await waitFor(() => act(() => speech.finish()))
+    await waitFor(() => expect(speech.texts().at(-1)).toBe("It glows"))
+    act(() => speech.finish())
+    say("It glows")
+    await status("Listening")
+    expect(reply.requests).toHaveLength(1)
+    act(() => speech.wait(2)) // later, the same words are the user's
+    const next = controlledReply("s1")
+    server.use(next.handler)
+    say("It glows")
+    await requests(next, 1)
+  })
+
   it("does not take the tutor's own voice for the user's", async () => {
     const { reply, user } = await talk()
     await askAndListen(reply)
-    say("is very hot")
+    act(() => speech.reach("hot"))
+    say("is very")
     await waitFor(() => expect(speech.texts()).toHaveLength(2))
     say("It is very")
     await waitFor(() => expect(speech.texts()).toHaveLength(3))
-    expect(await screen.findByText(/picks up the tutor's voice/)).toBeVisible()
+    expect(await screen.findByText(/picks up my voice/)).toBeVisible()
 
-    // From now on it does not listen while it speaks.
-    startSpeaking()
-    expect(speech.isSpeaking()).toBe(true)
-    stopSpeaking()
     expect(reply.requests).toHaveLength(1)
-    expect(transcripts).toEqual([])
+    expect(heard).toEqual([])
 
+    // From now on they take turns.
+    expect(setMuted).toHaveBeenLastCalledWith(true)
+    expect(screen.getByRole("button", { name: "Mute" })).toBeVisible()
     await user.click(screen.getByRole("button", { name: "Interrupt" }))
     await status("Listening")
+    expect(setMuted).toHaveBeenLastCalledWith(false)
     const next = controlledReply("s1")
     server.use(next.handler)
     say("And now?")
@@ -299,24 +332,15 @@ describe("problems", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/disconnected/)
     expect(close).toHaveBeenCalledOnce()
   })
-
-  it("needs a browser that can speak", async () => {
-    vi.unstubAllGlobals()
-    await talk()
-    expect(await screen.findByRole("alert")).toHaveTextContent(/read aloud/)
-    expect(openMicrophone).not.toHaveBeenCalled()
-  })
 })
 
 it("mutes the microphone", async () => {
   const { user } = await talk()
   await status("Listening")
-  const button = screen.getByRole("button", { name: "Mute" })
-  await user.click(button)
+  await user.click(screen.getByRole("button", { name: "Mute" }))
   expect(setMuted).toHaveBeenLastCalledWith(true)
-  expect(button).toHaveAttribute("aria-pressed", "true")
   await status("Your microphone is off")
-  await user.click(button)
+  await user.click(screen.getByRole("button", { name: "Unmute" }))
   expect(setMuted).toHaveBeenLastCalledWith(false)
   await status("Listening")
 })
@@ -327,7 +351,7 @@ describe("ending", () => {
     await askAndListen(reply)
     await user.click(screen.getByRole("button", { name: "End" }))
     expect(close).toHaveBeenCalledOnce()
-    expect(speech.isSpeaking()).toBe(false)
+    expect(speech.isPlaying()).toBe(false)
     reply.send({ type: "token", text: " red." })
     expect(
       await screen.findByText("It is very hot. It glows red.")
@@ -366,7 +390,7 @@ describe("ending", () => {
     vi.mocked(openMicrophone).mockImplementationOnce(
       () =>
         new Promise((resolve) => {
-          open = () => resolve({ setMuted, close })
+          open = () => resolve({ setMuted, setCautious, close })
         })
     )
     const { user } = await talk()

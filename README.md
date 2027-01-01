@@ -25,11 +25,12 @@ nothing with `TRANSCRIPTION_MODEL=tinyasr` in the backend:
 1. [Silero VAD](https://github.com/ricky0123/vad), in the browser, notices when you start and stop
    speaking.
 2. The backend turns the recording into text, which is then sent like a typed message.
-3. The browser reads the answer with the voices of your device. For better ones on a Mac, add a
-   Premium voice in System Settings, Accessibility.
+3. The backend turns each sentence of the answer into speech, and the page plays it.
 
-Browsers allow the microphone only over HTTPS or on `localhost`. Without headphones, a loud speaker can
-make the tutor hear itself. It then stops listening while it speaks, and the Interrupt button remains.
+Browsers allow the microphone only over HTTPS or on `localhost`. The tutor does not answer its own
+voice: the browser removes it from the microphone, and words that the tutor has just said are ignored.
+When the microphone still hears it, the tutor stops listening while it speaks, and the Interrupt button
+remains.
 
 ## Check
 
