@@ -16,7 +16,12 @@ const CHECK_AGAIN_MS = 250
 const MAX_CHECKS = 20
 
 /** A reply that is arriving. It goes on when the user looks at another page. */
-export type RunningReply = { controller: AbortController; done: Promise<void> }
+export type RunningReply = {
+  controller: AbortController
+  done: Promise<void>
+  /** When it is read aloud, the user has heard less than is shown. */
+  heardChars?: number
+}
 
 type Message = {
   sessionId: string
@@ -49,11 +54,35 @@ export const sendMessage =
 
 /** Interrupt the tutor, and wait until the backend has saved what was said. */
 export const stopReply =
-  (sessionId: string): AppThunk<Promise<void>> =>
+  (sessionId: string, heardChars?: number): AppThunk<Promise<void>> =>
   async (_, __, { running }) => {
     const turn = running.get(sessionId)
-    turn?.controller.abort()
-    await turn?.done
+    if (!turn) return
+    turn.heardChars = heardChars
+    turn.controller.abort()
+    await turn.done
+  }
+
+/** Cut a reply that is complete, but that the user has not heard to the end. */
+export const cutReply =
+  ({
+    sessionId,
+    replyId,
+    heardChars,
+  }: {
+    sessionId: string
+    replyId: string
+    heardChars: number
+  }): AppThunk<Promise<void>> =>
+  async (dispatch) => {
+    await dispatch(
+      api.endpoints.setHeard.initiate({
+        sessionId,
+        messageId: replyId,
+        messageHeard: { heard_chars: heardChars },
+      })
+    )
+    await dispatch(waitUntilSaved(sessionId))
   }
 
 const runTurn =
@@ -118,18 +147,21 @@ const runTurn =
     )
   }
 
-/** The tutor remembers only what was shown before the user stopped it. */
+/** The tutor remembers only what was shown, or read aloud, before the user stopped it. */
 const reportHeard =
   (sessionId: string): AppThunk<Promise<void>> =>
-  async (dispatch, getState) => {
+  async (dispatch, getState, { running }) => {
     const turn = selectTurn(getState(), sessionId)
     if (!turn?.replyId) return
+    // The backend counts characters. `length` would count an emoji twice.
+    const shownChars = [...turn.reply].length
     await dispatch(
       api.endpoints.setHeard.initiate({
         sessionId,
         messageId: turn.replyId,
-        // The backend counts characters. `length` would count an emoji twice.
-        messageHeard: { heard_chars: [...turn.reply].length },
+        messageHeard: {
+          heard_chars: running.get(sessionId)?.heardChars ?? shownChars,
+        },
       })
     )
   }
