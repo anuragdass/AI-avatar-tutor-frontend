@@ -341,7 +341,7 @@
           "spaces"
         ],
         "summary": "List Spaces",
-        "description": "Newest first.",
+        "description": "The one used last comes first.",
         "operationId": "list_spaces",
         "responses": {
           "200": {
@@ -706,6 +706,107 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/passages": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "List Passages",
+        "description": "The text behind a source. Pass its `passages` as `position`.",
+        "operationId": "list_passages",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "position",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMaximum": 2147483648
+              },
+              "minItems": 1,
+              "maxItems": 50,
+              "title": "Position"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PassageRead"
+                  },
+                  "title": "Response List Passages Api V1 Documents  Document Id  Passages Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Get File",
+        "description": "The original file. Browsers can show PDFs, text and recordings, and download the rest.",
+        "operationId": "get_file",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/models": {
       "get": {
         "tags": [
@@ -823,6 +924,44 @@
                   "$ref": "#/components/schemas/TranscriptionRead"
                 }
               }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tutor/speech": {
+      "post": {
+        "tags": [
+          "tutor"
+        ],
+        "summary": "Speak",
+        "description": "Read one sentence of a reply aloud, so that the voice can start before the reply is complete.\n\nPlay it in the page itself. Browsers then remove it from what the microphone hears.",
+        "operationId": "speak",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeechCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The recording",
+            "content": {
+              "audio/wav": {}
             }
           },
           "422": {
@@ -1825,6 +1964,37 @@
         ],
         "title": "OpenAIConnection"
       },
+      "PassageRead": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "location",
+          "text"
+        ],
+        "title": "PassageRead",
+        "description": "A piece of a document, as the tutor reads it."
+      },
       "PasswordRequest": {
         "properties": {
           "password": {
@@ -1930,6 +2100,15 @@
             ],
             "title": "Location",
             "description": "For example 'page 4', 'slide 2' or '12:30'"
+          },
+          "passages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Passages",
+            "description": "Positions of the text that was used. Read it from the document",
+            "default": []
           }
         },
         "type": "object",
@@ -1955,13 +2134,19 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "last_active_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Active At"
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "created_at"
+          "created_at",
+          "last_active_at"
         ],
         "title": "SpaceRead"
       },
@@ -1979,6 +2164,34 @@
           "name"
         ],
         "title": "SpaceWrite"
+      },
+      "SpeechCreate": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "From the `language` event of the reply"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "SpeechCreate"
       },
       "StudySessionCreate": {
         "properties": {

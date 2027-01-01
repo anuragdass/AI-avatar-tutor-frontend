@@ -5,6 +5,7 @@ export type {
   DocumentRead,
   DocumentStatus,
   MessageRead,
+  PassageRead,
   SourceRead,
   SpaceRead,
   StudySessionRead,
@@ -40,6 +41,8 @@ export const api = generatedApi
           { type: "Document", id: spaceId },
         ],
       },
+      getDocument: { providesTags: ["Document"] },
+      listPassages: { providesTags: ["Document"] },
       deleteDocument: { invalidatesTags: ["Document"] },
 
       listSessions: { providesTags: [{ type: "Session", id: "LIST" }] },
@@ -48,7 +51,12 @@ export const api = generatedApi
           { type: "Session", id: sessionId },
         ],
       },
-      createSession: { invalidatesTags: [{ type: "Session", id: "LIST" }] },
+      createSession: {
+        invalidatesTags: [
+          { type: "Session", id: "LIST" },
+          { type: "Space", id: "LIST" },
+        ],
+      },
       renameSession: {
         invalidatesTags: (_, __, { sessionId }) => [
           { type: "Session", id: "LIST" },
@@ -57,7 +65,12 @@ export const api = generatedApi
       },
       deleteSession: {
         invalidatesTags: (_, error) =>
-          error ? [] : [{ type: "Session", id: "LIST" }],
+          error
+            ? []
+            : [
+                { type: "Session", id: "LIST" },
+                { type: "Space", id: "LIST" },
+              ],
       },
     },
   })
@@ -127,6 +140,8 @@ export const {
   useDeleteSpaceMutation,
   useListDocumentsQuery,
   useUploadDocumentMutation,
+  useGetDocumentQuery,
+  useListPassagesQuery,
   useDeleteDocumentMutation,
   useListSessionsQuery,
   useGetSessionQuery,

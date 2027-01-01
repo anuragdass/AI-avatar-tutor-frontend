@@ -113,6 +113,14 @@ const injectedRtkApi = api.injectEndpoints({
         method: "DELETE",
       }),
     }),
+    listPassages: build.query<ListPassagesApiResponse, ListPassagesApiArg>({
+      query: (queryArg) => ({
+        url: `/api/v1/documents/${queryArg.documentId}/passages`,
+        params: {
+          position: queryArg.position,
+        },
+      }),
+    }),
     listModels: build.query<ListModelsApiResponse, ListModelsApiArg>({
       query: () => ({ url: `/api/v1/models` }),
     }),
@@ -258,6 +266,12 @@ export type DeleteDocumentApiResponse = unknown;
 export type DeleteDocumentApiArg = {
   documentId: string;
 };
+export type ListPassagesApiResponse =
+  /** status 200 Successful Response */ PassageRead[];
+export type ListPassagesApiArg = {
+  documentId: string;
+  position: number[];
+};
 export type ListModelsApiResponse =
   /** status 200 Successful Response */ ModelCatalogRead;
 export type ListModelsApiArg = void;
@@ -350,6 +364,7 @@ export type SpaceRead = {
   id: string;
   name: string;
   created_at: string;
+  last_active_at: string;
 };
 export type SpaceWrite = {
   name: string;
@@ -368,6 +383,11 @@ export type DocumentRead = {
   chunk_count: number;
   created_at: string;
   updated_at: string;
+};
+export type PassageRead = {
+  position: number;
+  location: string | null;
+  text: string;
 };
 export type LlmProviderName = "openai" | "anthropic" | "google" | "ollama";
 export type ChatModelRead = {
@@ -467,6 +487,8 @@ export type SourceRead = {
   filename: string;
   /** For example 'page 4', 'slide 2' or '12:30' */
   location: string | null;
+  /** Positions of the text that was used. Read it from the document */
+  passages?: number[];
 };
 export type MessageRead = {
   id: string;
@@ -502,6 +524,7 @@ export const {
   useListDocumentsQuery,
   useGetDocumentQuery,
   useDeleteDocumentMutation,
+  useListPassagesQuery,
   useListModelsQuery,
   useListModesQuery,
   useCreateConnectionMutation,

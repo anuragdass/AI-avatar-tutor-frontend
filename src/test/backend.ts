@@ -2,6 +2,7 @@ import { http, HttpResponse } from "msw"
 import type {
   DocumentRead,
   MessageRead,
+  PassageRead,
   SpaceRead,
   StudySessionRead,
 } from "@/api"
@@ -12,7 +13,13 @@ const NOW = "2026-12-31T12:00:00Z"
 export const user = { id: "u1", email: "ada@example.com" }
 
 export function space(values: Partial<SpaceRead> = {}): SpaceRead {
-  return { id: "space1", name: "Biology", created_at: NOW, ...values }
+  return {
+    id: "space1",
+    name: "Biology",
+    created_at: NOW,
+    last_active_at: NOW,
+    ...values,
+  }
 }
 
 export function session(
@@ -53,6 +60,7 @@ export function startBackend(initial: Partial<BackendData> = {}) {
     documents: [],
     sessions: [],
     messages: [],
+    passages: [],
     ...initial,
   }
   const noContent = () => new HttpResponse(null, { status: 204 })
@@ -118,6 +126,18 @@ export function startBackend(initial: Partial<BackendData> = {}) {
       data.documents.push(created)
       return HttpResponse.json(created, { status: 202 })
     }),
+    http.get(url("/documents/:id"), ({ params }) => {
+      const found = find(data.documents, params.id)
+      return found ? HttpResponse.json(found) : missing()
+    }),
+    http.get(url("/documents/:id/passages"), ({ request }) => {
+      const wanted = new URL(request.url).searchParams.getAll("position")
+      return HttpResponse.json(
+        data.passages.filter(({ position }) =>
+          wanted.includes(String(position))
+        )
+      )
+    }),
     http.delete(url("/documents/:id"), ({ params }) => {
       data.documents = data.documents.filter((item) => item.id !== params.id)
       return noContent()
@@ -182,4 +202,5 @@ type BackendData = {
   documents: DocumentRead[]
   sessions: StudySessionRead[]
   messages: MessageRead[]
+  passages: PassageRead[]
 }
