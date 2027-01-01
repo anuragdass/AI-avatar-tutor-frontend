@@ -1,11 +1,4 @@
 import type { ReactNode } from "react"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card"
 
 type Props = {
   title: string
@@ -16,17 +9,13 @@ type Props = {
 
 export function AuthCard({ title, description, children, footer }: Props) {
   return (
-    <Card>
-      <CardHeader>
-        <h1 className="font-heading text-lg font-medium">{title}</h1>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      {children && <CardContent className="grid gap-4">{children}</CardContent>}
-      {footer && (
-        <CardFooter className="text-sm text-muted-foreground">
-          {footer}
-        </CardFooter>
-      )}
-    </Card>
+    <div className="grid gap-8 [&_[data-slot=button]]:h-11 [&_[data-slot=input]]:h-11">
+      <div className="grid gap-2">
+        <h1 className="font-heading text-3xl font-semibold">{title}</h1>
+        <p className="text-muted-foreground">{description}</p>
+      </div>
+      {children && <div className="grid gap-4">{children}</div>}
+      {footer && <div className="text-sm text-muted-foreground">{footer}</div>}
+    </div>
   )
 }

@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "@/app/store"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { sendMessage, stopReply } from "./conversation"
+import { ModelPicker } from "./model-picker"
 import { draftChanged, selectDraft, selectTurn } from "./slice"
 
 const MAX_CHARS = 8000
@@ -40,10 +41,10 @@ export function Composer({
   }
 
   return (
-    <div className="border-t bg-background pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    <div className="mx-auto w-full max-w-3xl px-3 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6">
       <form
         onSubmit={(event) => void submit(event)}
-        className="mx-auto flex max-w-2xl items-end gap-2 px-4 md:px-6"
+        className="grid gap-1 rounded-3xl border border-input bg-card p-2 shadow-[0_8px_30px_-12px] shadow-black/15 transition-colors focus-within:border-ring"
       >
         <Textarea
           aria-label="Your message"
@@ -56,37 +57,39 @@ export function Composer({
             dispatch(draftChanged({ sessionId, text: event.target.value }))
           }
           onKeyDown={onKeyDown}
-          className="max-h-48 min-h-11 resize-none py-2.5 text-base md:text-base"
+          className="max-h-48 min-h-11 resize-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus-visible:ring-0 md:text-base dark:bg-transparent"
         />
-        <Button
-          type="button"
-          variant="outline"
-          className="h-11"
-          onClick={onTalk}
-        >
-          <AudioLinesIcon data-icon="inline-start" aria-hidden />
-          Talk
-        </Button>
-        {isAnswering && !content ? (
+        <div className="flex items-center gap-2">
+          <ModelPicker />
           <Button
             type="button"
-            variant="outline"
-            aria-label="Stop"
-            className="size-11"
-            onClick={() => void dispatch(stopReply(sessionId))}
+            variant="secondary"
+            className="ml-auto h-10 rounded-full px-4 has-data-[icon=inline-start]:pl-3.5"
+            onClick={onTalk}
           >
-            <SquareIcon className="fill-current" />
+            <AudioLinesIcon data-icon="inline-start" aria-hidden />
+            Talk
           </Button>
-        ) : (
-          <Button
-            type="submit"
-            aria-label="Send"
-            disabled={!content}
-            className="size-11"
-          >
-            <ArrowUpIcon />
-          </Button>
-        )}
+          {isAnswering && !content ? (
+            <Button
+              type="button"
+              aria-label="Stop"
+              className="size-10 rounded-full"
+              onClick={() => void dispatch(stopReply(sessionId))}
+            >
+              <SquareIcon className="size-3.5 fill-current" />
+            </Button>
+          ) : (
+            <Button
+              type="submit"
+              aria-label="Send"
+              disabled={!content}
+              className="size-10 rounded-full"
+            >
+              <ArrowUpIcon className="size-5" />
+            </Button>
+          )}
+        </div>
       </form>
     </div>
   )

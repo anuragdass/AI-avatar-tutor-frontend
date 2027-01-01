@@ -242,7 +242,9 @@ it("deletes a session and returns to its space", async () => {
   const data = startBackend({ ...scene, messages: past })
   const { user, router } = openApp(PATH)
   await user.click(
-    await screen.findByRole("button", { name: "Options for Cells" })
+    await within(await screen.findByRole("main")).findByRole("button", {
+      name: "Options for Cells",
+    })
   )
   await user.click(await screen.findByRole("menuitem", { name: "Delete" }))
   await user.click(
@@ -260,7 +262,9 @@ it("renames a session", async () => {
   startBackend({ ...scene, messages: past })
   const { user } = openApp(PATH)
   await user.click(
-    await screen.findByRole("button", { name: "Options for Cells" })
+    await within(await screen.findByRole("main")).findByRole("button", {
+      name: "Options for Cells",
+    })
   )
   await user.click(await screen.findByRole("menuitem", { name: "Rename" }))
   const name = await screen.findByLabelText("Name")

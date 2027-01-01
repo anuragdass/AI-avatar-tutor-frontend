@@ -14,6 +14,8 @@ type Props = {
   kind: "space" | "session"
   name: string
   deleteConsequence: string
+  /** For the button. */
+  className?: string
   onRename: (name: string) => Promise<unknown>
   onDelete: () => Promise<unknown>
 }
@@ -23,6 +25,7 @@ export function OptionsMenu({
   kind,
   name,
   deleteConsequence,
+  className,
   onRename,
   onDelete,
 }: Props) {
@@ -37,6 +40,7 @@ export function OptionsMenu({
           <Button
             variant="ghost"
             size="icon"
+            className={className}
             aria-label={`Options for ${name}`}
           >
             <EllipsisIcon />

@@ -56,15 +56,28 @@ export function UserMenu() {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton className="h-11">
-              <span className="truncate">{user?.email}</span>
-              <ChevronsUpDownIcon className="ml-auto" />
+            <SidebarMenuButton className="h-11 gap-2.5 rounded-lg px-1.5">
+              <span
+                aria-hidden
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-primary font-heading text-sm font-semibold text-primary-foreground uppercase"
+              >
+                {user?.email[0]}
+              </span>
+              <span className="font-medium">Account</span>
+              <ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
             side="top"
             className="w-(--radix-dropdown-menu-trigger-width)"
           >
+            <DropdownMenuLabel className="font-normal">
+              <span className="block">Signed in as</span>
+              <span className="block truncate font-medium text-foreground">
+                {user?.email}
+              </span>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
             <DropdownMenuLabel>Appearance</DropdownMenuLabel>
             <DropdownMenuRadioGroup
               value={theme}

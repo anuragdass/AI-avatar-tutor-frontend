@@ -30,10 +30,13 @@ export function ModelPicker() {
       value={isOffered ? chosen : catalog.default}
       onValueChange={(id) => dispatch(modelChosen(id))}
     >
-      <SelectTrigger aria-label="Model" className="max-w-32 sm:max-w-56">
+      <SelectTrigger
+        aria-label="Model"
+        className="max-w-36 rounded-full border-0 bg-transparent text-muted-foreground shadow-none hover:bg-muted sm:max-w-56 dark:bg-transparent"
+      >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent align="end">
+      <SelectContent align="start">
         {providers.map((provider) => (
           <SelectGroup key={provider.id}>
             <SelectLabel>{provider.label}</SelectLabel>

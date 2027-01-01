@@ -127,7 +127,7 @@ it("forgets everything on signing out", async () => {
   startBackend({ spaces: [space()] })
   const { user, router, store } = openApp("/")
   await screen.findByRole("link", { name: "Biology" })
-  await user.click(screen.getByRole("button", { name: /ada@example.com/ }))
+  await user.click(screen.getByRole("button", { name: "Account" }))
   await user.click(await screen.findByRole("menuitem", { name: "Sign out" }))
   await waitFor(() => expect(router.state.location.pathname).toBe("/login"))
   expect(JSON.stringify(store.getState())).not.toContain("Biology")
@@ -155,9 +155,7 @@ it("deletes the account only with the password", async () => {
     })
   )
   const { user, router } = openApp("/")
-  await user.click(
-    await screen.findByRole("button", { name: /ada@example.com/ })
-  )
+  await user.click(await screen.findByRole("button", { name: "Account" }))
   await user.click(
     await screen.findByRole("menuitem", { name: "Delete account" })
   )

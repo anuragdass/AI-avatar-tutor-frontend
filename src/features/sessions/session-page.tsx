@@ -1,17 +1,11 @@
-import { Link, useNavigate, useParams } from "react-router"
-import {
-  useDeleteSessionMutation,
-  useGetSessionQuery,
-  useGetSpaceQuery,
-  useRenameSessionMutation,
-} from "@/api"
+import { Link, useParams } from "react-router"
+import { useGetSessionQuery, useGetSpaceQuery } from "@/api"
 import { getErrorMessage } from "@/api/errors"
 import { FullPageSpinner } from "@/components/app/full-page-spinner"
-import { OptionsMenu } from "@/components/app/options-menu"
 import { Page } from "@/components/app/page"
 import { Problem } from "@/components/app/problem"
 import { Conversation } from "./conversation-view"
-import { ModelPicker } from "./model-picker"
+import { SessionOptions } from "./session-options"
 import { getTitle } from "./title"
 
 export function SessionPage() {
@@ -25,9 +19,6 @@ export function SessionPage() {
     refetch,
   } = useGetSessionQuery({ sessionId })
   const { currentData: space } = useGetSpaceQuery({ spaceId })
-  const [renameSession] = useRenameSessionMutation()
-  const [deleteSession] = useDeleteSessionMutation()
-  const navigate = useNavigate()
 
   if (!session) {
     if (!error) return <FullPageSpinner />
@@ -53,28 +44,9 @@ export function SessionPage() {
           </Link>
         )
       }
-      actions={
-        <>
-          <ModelPicker />
-          <OptionsMenu
-            kind="session"
-            name={title}
-            deleteConsequence="The conversation is deleted. Your files stay in the space."
-            onRename={(name) =>
-              renameSession({
-                sessionId,
-                studySessionRename: { title: name },
-              }).unwrap()
-            }
-            onDelete={async () => {
-              await deleteSession({ sessionId }).unwrap()
-              await navigate(`/spaces/${spaceId}`, { replace: true })
-            }}
-          />
-        </>
-      }
+      actions={<SessionOptions session={session} />}
     >
-      <Conversation key={sessionId} sessionId={sessionId} />
+      <Conversation key={sessionId} sessionId={sessionId} title={title} />
     </Page>
   )
 }

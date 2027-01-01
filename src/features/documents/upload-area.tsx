@@ -8,7 +8,7 @@ export function UploadArea({ onFiles }: { onFiles: (files: File[]) => void }) {
   return (
     <label
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-input px-4 py-6 text-center transition-colors hover:bg-accent/50 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+        "flex cursor-pointer flex-col items-center gap-1 rounded-2xl border border-dashed border-input bg-card px-4 py-7 text-center transition-colors hover:bg-accent/50 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
         isOver && "border-primary bg-accent"
       )}
       onDragOver={(event) => {
@@ -22,7 +22,12 @@ export function UploadArea({ onFiles }: { onFiles: (files: File[]) => void }) {
         onFiles([...event.dataTransfer.files])
       }}
     >
-      <UploadIcon className="size-5 text-muted-foreground" aria-hidden />
+      <span
+        aria-hidden
+        className="mb-2 grid size-10 place-items-center rounded-full bg-accent text-accent-foreground"
+      >
+        <UploadIcon className="size-5" />
+      </span>
       <span className="font-medium">Add files</span>
       <span className="text-sm text-muted-foreground">
         Drop them here or choose them: documents, slides, notes, audio or video

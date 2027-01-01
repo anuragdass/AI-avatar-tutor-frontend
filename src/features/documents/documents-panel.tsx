@@ -1,7 +1,6 @@
 import { useState } from "react"
 import { useListDocumentsQuery } from "@/api"
 import { getErrorMessage } from "@/api/errors"
-import { ItemGroup } from "@/components/ui/item"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { DocumentItem } from "./document-item"
@@ -25,8 +24,11 @@ export function DocumentsPanel({ spaceId }: { spaceId: string }) {
   if (shouldPoll !== isReading) setIsReading(shouldPoll)
 
   return (
-    <section aria-labelledby="files-title" className="grid gap-3">
-      <h2 id="files-title" className="font-heading font-medium">
+    <section
+      aria-labelledby="files-title"
+      className="grid min-w-0 grid-cols-1 content-start gap-4"
+    >
+      <h2 id="files-title" className="font-heading text-lg font-semibold">
         Files
       </h2>
       <UploadArea onFiles={(files) => void start(files)} />
@@ -49,11 +51,11 @@ export function DocumentsPanel({ spaceId }: { spaceId: string }) {
         </p>
       )}
       {!error && !documents && <Skeleton className="h-16" />}
-      <ItemGroup className="gap-2">
+      <ul className="grid grid-cols-1 gap-1">
         {documents?.map((document) => (
           <DocumentItem key={document.id} document={document} />
         ))}
-      </ItemGroup>
+      </ul>
     </section>
   )
 }
