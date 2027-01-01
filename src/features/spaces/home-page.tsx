@@ -4,12 +4,14 @@ import { useListSpacesQuery } from "@/api"
 import { Button } from "@/components/ui/button"
 import { Orb } from "@/features/voice/orb"
 import { formatWhen } from "@/lib/dates"
+import { getHues } from "./colors"
 import { CreateSpace } from "./create-space"
 import { SpaceTile } from "./space-tile"
 
 export function HomePage() {
   const { data: spaces } = useListSpacesQuery()
   if (!spaces?.length) return <Welcome isNew={!!spaces} />
+  const hues = getHues(spaces)
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto grid max-w-5xl gap-8 px-4 pt-20 pb-12 md:px-9">
@@ -33,7 +35,8 @@ export function HomePage() {
               >
                 <span className="flex items-start justify-between">
                   <SpaceTile
-                    space={space}
+                    name={space.name}
+                    hue={hues.get(space.id)}
                     className="size-10 rounded-xl text-lg"
                   />
                   <ArrowUpRightIcon

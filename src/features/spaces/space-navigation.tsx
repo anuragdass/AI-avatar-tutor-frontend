@@ -9,6 +9,7 @@ import { SidebarMenuSkeleton, useSidebar } from "@/components/ui/sidebar"
 import { SessionNavigation } from "@/features/sessions/session-navigation"
 import { useStartSession } from "@/features/sessions/use-start-session"
 import { cn } from "@/lib/utils"
+import { getHues } from "./colors"
 import { CreateSpace } from "./create-space"
 import { SpaceOptions } from "./space-options"
 import { SpaceTile } from "./space-tile"
@@ -22,6 +23,7 @@ export function SpaceNavigation() {
   const activeId = useMatch("/spaces/:spaceId/*")?.params.spaceId
   const [filter, setFilter] = useState("")
 
+  const hues = spaces && getHues(spaces)
   const hasFilter = !!spaces && spaces.length >= MANY
   const words = hasFilter ? filter.trim().toLowerCase() : ""
   const shown = spaces?.filter(({ name }) => name.toLowerCase().includes(words))
@@ -83,6 +85,7 @@ export function SpaceNavigation() {
           <SpaceEntry
             key={space.id}
             space={space}
+            hue={hues?.get(space.id)}
             isActive={space.id === activeId}
           />
         ))}
@@ -93,9 +96,11 @@ export function SpaceNavigation() {
 
 function SpaceEntry({
   space,
+  hue,
   isActive,
 }: {
   space: SpaceRead
+  hue?: number
   isActive: boolean
 }) {
   const { setOpenMobile } = useSidebar()
@@ -119,7 +124,7 @@ function SpaceEntry({
           className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setOpenMobile(false)}
         >
-          <SpaceTile space={space} />
+          <SpaceTile name={space.name} hue={hue} />
           <span
             className={cn("truncate", isActive && "font-semibold")}
             title={space.name}
