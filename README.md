@@ -17,24 +17,38 @@ npm run dev        # http://localhost:5173
 
 Use exactly this address: the backend refuses others. Set `BACKEND_URL` if the backend runs elsewhere.
 
+## Talk with the tutor
+
+Press **Talk** in a session and speak. The tutor answers aloud, and stops when you interrupt. It costs
+nothing with `TRANSCRIPTION_MODEL=tinyasr` in the backend:
+
+1. [Silero VAD](https://github.com/ricky0123/vad), in the browser, notices when you start and stop
+   speaking.
+2. The backend turns the recording into text, which is then sent like a typed message.
+3. The browser reads the answer with the voices of your device. For better ones on a Mac, add a
+   Premium voice in System Settings, Accessibility.
+
+Browsers allow the microphone only over HTTPS or on `localhost`. Without headphones, a loud speaker can
+make the tutor hear itself. It then stops listening while it speaks, and the Interrupt button remains.
+
 ## Check
 
 ```sh
 npm test               # the whole app against a stand-in for the backend
 npm run typecheck
 npm run lint
-npm run test:e2e       # a full visit in Chrome, with the real backend running
+npm run test:e2e       # full visits in Chrome, one by voice, with the real backend running
 ```
 
 ## How it is organized
 
-| Folder               | What is in it                                                |
-| -------------------- | ------------------------------------------------------------ |
-| `src/app`            | The store, the routes and the page frame                     |
-| `src/api`            | All requests. `generated.ts` comes from the backend's schema |
-| `src/features`       | One folder each for accounts, spaces, documents and sessions |
-| `src/components/app` | Pieces that several features share                           |
-| `src/components/ui`  | shadcn/ui components                                         |
+| Folder               | What is in it                                                   |
+| -------------------- | --------------------------------------------------------------- |
+| `src/app`            | The store, the routes and the page frame                        |
+| `src/api`            | All requests. `generated.ts` comes from the backend's schema    |
+| `src/features`       | One folder each for accounts, spaces, sessions, voice and so on |
+| `src/components/app` | Pieces that several features share                              |
+| `src/components/ui`  | shadcn/ui components                                            |
 
 After the backend's API changes, run `npm run api:update` while it is running. TypeScript then shows
 what no longer fits.
